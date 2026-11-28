@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { Download, FileText, LifeBuoy, Star, Truck } from 'lucide-react';
 import { ProductService } from '@/services/product/product.service';
+import { getCachedProductBySlug, getCachedPublishedProducts } from '@/lib/catalog-cache';
 import { ReviewService } from '@/services/review/review.service';
 import { InventoryService } from '@/services/inventory/inventory.service';
 import { ProductBuyActions } from '@/components/products/product-buy-actions';
@@ -33,7 +34,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: ProductLandingProps): Promise<Metadata> {
   const { slug } = await params;
-  return buildProductMetadata(await ProductService.getProductBySlug(slug));
+  return buildProductMetadata(await getCachedProductBySlug(slug));
 }
 
 function fileFormat(fileName: string): string {
@@ -43,7 +44,9 @@ function fileFormat(fileName: string): string {
 
 export default async function ProductLandingPage({ params, searchParams }: ProductLandingProps) {
   const { slug } = await params;
-  let product = await ProductService.getProductBySlug(slug);
+  // Digital guides come from the shop cache; physical items read live stock.
+  let product = await getCachedProductBySlug(slug);
+  if (product?.productKind === 'PHYSICAL') product = await ProductService.getProductBySlug(slug);
 
   // Stock held by abandoned checkouts is freed before we show "In stock" / "Sold out".
   if (product?.isPublished && product.productKind === 'PHYSICAL' && product.variants.some((v) => v.reservedQuantity > 0)) {
@@ -72,11 +75,12 @@ export default async function ProductLandingPage({ params, searchParams }: Produ
   const defaultVariant = product.variants.find((v) => v.id === buyState.defaultVariantId);
 
   const [reviews, catalog] = await Promise.all([
-    ReviewService.getProductReviews(product.id, { limit: 5 }),
+    // Reviews are a nice extra: the page still loads if they can't be read.
+    ReviewService.getProductReviews(product.id, { limit: 5 }).catch(() => null),
     // Related guides are a nice extra: a failed lookup must never take the buying page down.
-    ProductService.getPublishedProducts({ page: 1, limit: 48, sort: 'newest' }).catch(() => ({ products: [] })),
+    getCachedPublishedProducts().catch(() => ({ products: [] })),
   ]);
-  const hasReviews = reviews.metrics.totalReviews > 0;
+  const hasReviews = Boolean(reviews && reviews.metrics.totalReviews > 0);
 
   const whatYouGet = product.whatsIncluded.length > 0 ? product.whatsIncluded : product.features;
   const files = product.files;
@@ -145,7 +149,7 @@ export default async function ProductLandingPage({ params, searchParams }: Produ
                 <h1 className="mt-3 break-words font-heading text-[38px] font-extrabold tracking-[-0.02em] leading-[1.1] text-ink lg:text-[52px] lg:leading-[1.08]">{product.title}</h1>
                 {summary && <p className="mt-3 text-base leading-relaxed text-ink-soft lg:text-[19px]">{summary}</p>}
                 {copy?.audience && <p className="mt-2 text-base text-ink">{copy.audience}.</p>}
-                {hasReviews && (
+                {hasReviews && reviews && (
                   <a href="#reviews" className="mt-2 flex min-h-11 items-center gap-2 text-sm">
                     <span className="flex text-brand" aria-hidden>
                       {[1, 2, 3, 4, 5].map((n) => (
@@ -248,7 +252,7 @@ export default async function ProductLandingPage({ params, searchParams }: Produ
           </section>
         </div>
 
-        {hasReviews && (
+        {hasReviews && reviews && (
           <section id="reviews" aria-labelledby="reviews-title" className="bg-band py-10 lg:py-14">
             <div className={pageWidth}>
               <SectionHeading id="reviews-title" title="What buyers say" />

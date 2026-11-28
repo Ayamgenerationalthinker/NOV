@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ProductService } from '@/services/product/product.service';
+import { getCachedPublishedProducts, getCachedStories } from '@/lib/catalog-cache';
 import { env } from '@/lib/env';
 import { SessionService } from '@/services/auth/session.service';
 import { RBACService } from '@/services/auth/rbac.service';
@@ -10,7 +10,6 @@ import { GoalTiles } from '@/components/home/goal-tiles';
 import { ShopSection } from '@/components/home/shop-section';
 import { StepsSection } from '@/components/home/steps-section';
 import { StoriesSection } from '@/components/home/stories-section';
-import { TestimonialService } from '@/services/testimonial/testimonial.service';
 import { FaqSection } from '@/components/home/faq-section';
 
 export const dynamic = 'force-dynamic';
@@ -34,9 +33,10 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const [{ products }, session, stories] = await Promise.all([
-    ProductService.getPublishedProducts({ page: 1, limit: 48, sort: 'newest' }),
+    getCachedPublishedProducts(),
     SessionService.getCurrentSession(),
-    TestimonialService.getPublished(),
+    // Stories are a nice extra: the page still loads if they can't be read.
+    getCachedStories().catch(() => []),
   ]);
   const isOwner = Boolean(session && RBACService.isAdmin(session.role));
   const shopProducts = toShopProducts(products);

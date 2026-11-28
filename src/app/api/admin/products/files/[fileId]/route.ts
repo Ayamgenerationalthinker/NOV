@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { RBACService } from '@/services/auth/rbac.service';
+import { refreshCatalog } from '@/lib/catalog-cache';
 import { ProductFileService } from '@/services/file/product-file.service';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,7 @@ export async function DELETE(
   try {
     const { fileId } = await params;
     await ProductFileService.removeProductFile(fileId, auth.session.userId);
+    refreshCatalog();
     return NextResponse.json({ message: 'File deleted successfully.' });
   } catch (error) {
     console.error('Failed to delete product file:', error);

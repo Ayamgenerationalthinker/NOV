@@ -3,6 +3,8 @@ import { ProductService } from '@/services/product/product.service';
 import { ReviewService } from '@/services/review/review.service';
 
 vi.mock('@/lib/prisma', () => ({ prisma: {} }));
+// The shop cache needs a running Next.js server; in tests it simply calls through.
+vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: () => undefined }));
 
 vi.mock('next/navigation', () => ({
   notFound: vi.fn(() => {

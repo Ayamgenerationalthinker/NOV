@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { RBACService } from '@/services/auth/rbac.service';
+import { refreshCatalog } from '@/lib/catalog-cache';
 import { ProductService, ProductValidationError } from '@/services/product/product.service';
 
 export async function PATCH(
@@ -18,6 +19,7 @@ export async function PATCH(
     }
 
     const updated = await ProductService.togglePublish(id, body.isPublished, auth.session.userId);
+    refreshCatalog();
     return NextResponse.json({
       product: updated,
       message: body.isPublished ? 'Product published' : 'Product unpublished',

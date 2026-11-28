@@ -1,3 +1,4 @@
+import { refreshCatalog } from '@/lib/catalog-cache';
 import { NextResponse } from 'next/server';
 import { RBACService } from '@/services/auth/rbac.service';
 import { ProductService, ProductValidationError } from '@/services/product/product.service';
@@ -38,6 +39,7 @@ export async function PUT(
     }
 
     const updated = await ProductService.updateProduct(id, parsed.data, auth.session.userId);
+    refreshCatalog();
     return NextResponse.json({ product: updated, message: 'Product updated successfully' });
   } catch (error) {
     if (error instanceof ProductValidationError) {
@@ -58,6 +60,7 @@ export async function DELETE(
   try {
     const { id } = await params;
     await ProductService.deleteProduct(id, auth.session.userId);
+    refreshCatalog();
     return NextResponse.json({ message: 'Product deleted successfully' });
   } catch (error) {
     if (error instanceof ProductValidationError) {

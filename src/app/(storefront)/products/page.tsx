@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { ShopSection } from '@/components/home/shop-section';
-import { ProductService } from '@/services/product/product.service';
+import { getCachedPublishedProducts } from '@/lib/catalog-cache';
 import { isGoalSlug } from '@/lib/goals';
 import { toShopProducts } from '@/lib/shop-product';
 import { env } from '@/lib/env';
@@ -22,7 +22,7 @@ export default async function ProductsPage({
   const goal = params.goal && isGoalSlug(params.goal) ? params.goal : null;
   const search = params.search?.trim().slice(0, 100) ?? '';
 
-  const { products } = await ProductService.getPublishedProducts({ sort: 'newest', page: 1, limit: 48 });
+  const { products } = await getCachedPublishedProducts();
 
   return <ShopSection pageHeading products={toShopProducts(products)} initialGoal={goal} initialQuery={search} />;
 }

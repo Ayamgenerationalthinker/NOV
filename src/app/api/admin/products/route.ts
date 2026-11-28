@@ -1,3 +1,4 @@
+import { refreshCatalog } from '@/lib/catalog-cache';
 import { NextResponse } from 'next/server';
 import { RBACService } from '@/services/auth/rbac.service';
 import { ProductService, ProductValidationError } from '@/services/product/product.service';
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
     }
 
     const product = await ProductService.createProduct(parsed.data, auth.session.userId);
+    refreshCatalog();
     return NextResponse.json({ product, message: 'Product created successfully' }, { status: 201 });
   } catch (error) {
     if (error instanceof ProductValidationError) {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refreshCatalog } from '@/lib/catalog-cache';
 import { z } from 'zod';
 import { SessionService } from '@/services/auth/session.service';
 import { RBACService } from '@/services/auth/rbac.service';
@@ -30,6 +31,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     const { id } = await params;
     const testimonial = await TestimonialService.setPublished(id, parsed.data.isPublished);
+    refreshCatalog();
     return NextResponse.json({ success: true, data: testimonial });
   } catch (error) {
     console.error('Error updating story:', error);
@@ -45,6 +47,7 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
 
     const { id } = await params;
     await TestimonialService.remove(id);
+    refreshCatalog();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error deleting story:', error);

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { RBACService } from '@/services/auth/rbac.service';
+import { refreshCatalog } from '@/lib/catalog-cache';
 import { ProductFileService } from '@/services/file/product-file.service';
 
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,7 @@ export async function POST(
         fileName: body.fileName,
         adminUserId: auth.session.userId,
       });
+      refreshCatalog();
       return NextResponse.json({ file: registered, message: 'File attached.' }, { status: 201 });
     }
 
@@ -72,6 +74,7 @@ export async function POST(
       adminUserId: auth.session.userId,
     });
 
+    refreshCatalog();
     return NextResponse.json({ file: attached, message: 'File uploaded and attached successfully.' }, { status: 201 });
   } catch (error) {
     console.error('File upload error:', error);

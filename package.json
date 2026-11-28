@@ -13,7 +13,7 @@
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
     "prisma:seed": "tsx prisma/seed.ts",
-    "vercel-build": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts --if-configured && next build",
+    "vercel-build": "prisma generate && if [ \"$SKIP_DB_STEPS\" = \"1\" ]; then echo 'SKIP_DB_STEPS=1: skipping database migrate and seed for this build'; else prisma migrate deploy && tsx prisma/seed.ts --if-configured; fi && next build",
     "db:migrate": "prisma migrate deploy"
   },
   "prisma": {

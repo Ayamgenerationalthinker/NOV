@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
+import { publicErrorMessage } from '@/lib/public-error';
 
 interface OrderItemSummary {
   id: string;
@@ -154,7 +155,7 @@ export function OrderManagement() {
       fetchOrders();
       setTimeout(() => setActionSuccess(null), 5000);
     } catch (err: any) {
-      setRefundError(err.message || 'Failed to process refund');
+      setRefundError(publicErrorMessage(err, 'Failed to process refund'));
     } finally {
       setRefunding(false);
     }
@@ -184,7 +185,7 @@ export function OrderManagement() {
       fetchOrders();
       setTimeout(() => setActionSuccess(null), 5000);
     } catch (err: any) {
-      setShipError(err.message || 'Could not mark as shipped');
+      setShipError(publicErrorMessage(err, 'Could not mark as shipped'));
     } finally {
       setShipping(false);
     }

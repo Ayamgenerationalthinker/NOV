@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { MarketingService } from '@/services/marketing/marketing.service';
 import { SessionService } from '@/services/auth/session.service';
 import { RBACService } from '@/services/auth/rbac.service';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     console.error('Error updating flash sale campaign:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to update campaign' },
+      { error: publicErrorMessage(error, 'Failed to update campaign') },
       { status: 400 }
     );
   }

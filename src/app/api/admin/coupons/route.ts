@@ -3,6 +3,7 @@ import { SessionService } from '@/services/auth/session.service';
 import { RBACService } from '@/services/auth/rbac.service';
 import { CouponService } from '@/services/coupon/coupon.service';
 import { DiscountType } from '@prisma/client';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
   } catch (error: any) {
     console.error('Error fetching admin coupons:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to fetch coupons' },
+      { error: publicErrorMessage(error, 'Failed to fetch coupons') },
       { status: 500 }
     );
   }
@@ -89,7 +90,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     console.error('Error creating coupon:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to create coupon' },
+      { error: publicErrorMessage(error, 'Failed to create coupon') },
       { status: 400 }
     );
   }

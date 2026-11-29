@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Store, ShieldCheck, CheckCircle2, Palette, Globe, Truck, RotateCcw } from 'lucide-react';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export function StoreSettings() {
   const [name, setName] = useState('');
@@ -68,7 +69,7 @@ export function StoreSettings() {
         setMessage(data.error || 'Failed to update store.');
       }
     } catch (err: any) {
-      setMessage(err.message || 'An error occurred.');
+      setMessage(publicErrorMessage(err, 'An error occurred.'));
     } finally {
       setSaving(false);
     }

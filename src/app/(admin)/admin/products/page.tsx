@@ -9,6 +9,7 @@ import { productPath, productUrl } from '@/lib/product-url';
 import { ShareProductButtons } from '@/components/admin/share-product-buttons';
 import { CoverImage } from '@/components/products/cover-image';
 import { isDigitalProductType, productTypeLabel } from '@/lib/product-types';
+import { publicErrorMessage } from '@/lib/public-error';
 
 interface AdminProductRow {
   id: string;
@@ -39,7 +40,7 @@ export default function AdminProductsPage() {
         if (!res.ok) throw new Error(data.error || 'Could not load products');
         setProducts(data.products || []);
       })
-      .catch((err: Error) => setError(err.message))
+      .catch((err: Error) => setError(publicErrorMessage(err, 'Something went wrong. Please try again.')))
       .finally(() => setIsLoading(false));
   }, []);
 
@@ -56,7 +57,7 @@ export default function AdminProductsPage() {
       if (!res.ok) throw new Error(data.error || 'Could not update');
       setProducts((prev) => prev.map((p) => (p.id === product.id ? { ...p, isPublished: !p.isPublished } : p)));
     } catch (err) {
-      setError(`${product.title}: ${(err as Error).message}`);
+      setError(`${product.title}: ${publicErrorMessage(err, 'could not be updated. Please try again.')}`);
     } finally {
       setBusyId(null);
     }

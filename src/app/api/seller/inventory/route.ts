@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RBACService } from '@/services/auth/rbac.service';
 import { InventoryService } from '@/services/inventory/inventory.service';
 import { prisma } from '@/lib/prisma';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export async function GET(req: NextRequest) {
   const auth = await RBACService.requireAdmin();
@@ -33,6 +34,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (err: any) {
     console.error('Inventory list error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to fetch inventory' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to fetch inventory') }, { status: 500 });
   }
 }

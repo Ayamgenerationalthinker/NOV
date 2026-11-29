@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { SessionService } from '@/services/auth/session.service';
 import { RBACService } from '@/services/auth/rbac.service';
 import { AnalyticsService } from '@/services/admin/analytics.service';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +29,7 @@ export async function GET(
   } catch (error: any) {
     console.error(`Error fetching customer details:`, error);
     return NextResponse.json(
-      { error: error.message || 'Failed to fetch customer details' },
+      { error: publicErrorMessage(error, 'Failed to fetch customer details') },
       { status: error.message?.includes('not found') ? 404 : 500 }
     );
   }

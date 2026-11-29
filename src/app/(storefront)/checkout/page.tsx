@@ -232,7 +232,8 @@ function CheckoutForm() {
     fetch(`/api/products/${encodeURIComponent(productSlug)}`)
       .then(async (res) => {
         const data = await readJson(res);
-        if (!res.ok) throw new Error('This product is no longer available.');
+        if (res.status === 404) throw new Error('This product is no longer available.');
+        if (!res.ok) throw new Error('We couldn’t load this guide just now. Please try again in a few minutes.');
         const p = data.product;
         const isPhysical = p.productKind === 'PHYSICAL';
         let variant = null;

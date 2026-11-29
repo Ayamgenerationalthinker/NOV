@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Loader2, Mail, MessageSquareQuote, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export interface AdminStory {
   id: string;
@@ -50,7 +51,7 @@ export function TestimonialManagement({ stories }: { stories: AdminStory[] }) {
       if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || failMessage);
       router.refresh();
     } catch (err) {
-      setError((err as Error).message);
+      setError(publicErrorMessage(err, 'Something went wrong. Please try again.'));
     } finally {
       setBusyId(null);
     }

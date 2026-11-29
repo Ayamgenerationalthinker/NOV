@@ -4,6 +4,7 @@ import { ShippingService } from '@/services/shipping/shipping.service';
 import { FulfillmentStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
+import { publicErrorMessage } from '@/lib/public-error';
 
 const fulfillmentSchema = z.object({
   orderId: z.string(),
@@ -36,7 +37,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ fulfillments });
   } catch (err: any) {
     console.error('Fulfillments error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to fetch fulfillments' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to fetch fulfillments') }, { status: 500 });
   }
 }
 
@@ -67,6 +68,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, fulfillment });
   } catch (err: any) {
     console.error('Create fulfillment error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to process fulfillment' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to process fulfillment') }, { status: 500 });
   }
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { SessionService } from '@/services/auth/session.service';
 import { RBACService } from '@/services/auth/rbac.service';
 import { AnalyticsService } from '@/services/admin/analytics.service';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +36,7 @@ export async function GET(
   } catch (error: any) {
     console.error(`Error fetching order details:`, error);
     return NextResponse.json(
-      { error: error.message || 'Failed to fetch order details' },
+      { error: publicErrorMessage(error, 'Failed to fetch order details') },
       { status: 500 }
     );
   }

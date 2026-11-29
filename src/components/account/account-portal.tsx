@@ -35,6 +35,7 @@ import {
   Laptop,
   Mail,
 } from 'lucide-react';
+import { publicErrorMessage } from '@/lib/public-error';
 
 interface AccountPortalProps {
   initialSummary: {
@@ -163,7 +164,7 @@ export function AccountPortal({
       setReceiptEmailStatus('Receipt dispatched to your email!');
       setTimeout(() => setReceiptEmailStatus(null), 4000);
     } catch (err: any) {
-      setReceiptEmailStatus(err.message || 'Error emailing receipt');
+      setReceiptEmailStatus(publicErrorMessage(err, 'Error emailing receipt'));
     } finally {
       setEmailingReceipt(false);
     }
@@ -197,7 +198,7 @@ export function AccountPortal({
       setProfileMessage({ text: 'Profile name updated successfully!' });
       router.refresh();
     } catch (err: any) {
-      setProfileMessage({ text: err.message || 'Error updating profile', error: true });
+      setProfileMessage({ text: publicErrorMessage(err, 'Error updating profile'), error: true });
     } finally {
       setProfileSaving(false);
     }
@@ -225,7 +226,7 @@ export function AccountPortal({
       setNewPassword('');
       setConfirmPassword('');
     } catch (err: any) {
-      setPasswordMessage({ text: err.message || 'Error changing password', error: true });
+      setPasswordMessage({ text: publicErrorMessage(err, 'Error changing password'), error: true });
     } finally {
       setPasswordSaving(false);
     }
@@ -244,7 +245,7 @@ export function AccountPortal({
         router.refresh();
       }
     } catch (err: any) {
-      setClaimMessage({ text: err.message || 'Error claiming orders', error: true });
+      setClaimMessage({ text: publicErrorMessage(err, 'Error claiming orders'), error: true });
     } finally {
       setClaimingOrders(false);
     }

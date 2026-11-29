@@ -3,6 +3,7 @@ import { RBACService } from '@/services/auth/rbac.service';
 import { ShippingService } from '@/services/shipping/shipping.service';
 import { ReturnStatus } from '@prisma/client';
 import { z } from 'zod';
+import { publicErrorMessage } from '@/lib/public-error';
 
 const updateReturnSchema = z.object({
   status: z.nativeEnum(ReturnStatus),
@@ -36,6 +37,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ success: true, returnRequest: updated });
   } catch (err: any) {
     console.error('Process return error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to update return request' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to update return request') }, { status: 500 });
   }
 }

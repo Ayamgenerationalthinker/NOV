@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/track';
 import { primaryButton } from './primitives';
+import { publicErrorMessage } from '@/lib/public-error';
 
 const field =
   'min-h-12 w-full rounded-2xl border border-line-strong bg-card px-3.5 py-3 text-base text-ink placeholder:text-ink-soft';
@@ -29,7 +30,7 @@ export function ShareStoryForm({ className }: { className?: string }) {
       trackEvent('story');
       setStatus('sent');
     } catch (err) {
-      setError((err as Error).message);
+      setError(publicErrorMessage(err, 'Something went wrong. Please try again.'));
       setStatus('idle');
     }
   }

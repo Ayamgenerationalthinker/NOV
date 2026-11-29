@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ReviewService } from '@/services/review/review.service';
 import { SessionService } from '@/services/auth/session.service';
 import { z } from 'zod';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +47,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   } catch (error: any) {
     console.error('Review moderation error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to moderate review' },
+      { error: publicErrorMessage(error, 'Failed to moderate review') },
       { status: 500 }
     );
   }

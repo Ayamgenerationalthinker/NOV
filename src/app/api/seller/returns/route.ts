@@ -3,6 +3,7 @@ import { RBACService } from '@/services/auth/rbac.service';
 import { ShippingService } from '@/services/shipping/shipping.service';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
+import { publicErrorMessage } from '@/lib/public-error';
 
 const returnRequestSchema = z.object({
   orderId: z.string(),
@@ -29,7 +30,7 @@ export async function GET(_req: NextRequest) {
     return NextResponse.json({ returns });
   } catch (err: any) {
     console.error('Returns fetch error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to fetch returns' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to fetch returns') }, { status: 500 });
   }
 }
 
@@ -65,6 +66,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, returnRequest: returnReq });
   } catch (err: any) {
     console.error('Create return request error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to create return request' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to create return request') }, { status: 500 });
   }
 }

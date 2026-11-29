@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { RBACService } from '@/services/auth/rbac.service';
 import { StoreService } from '@/services/store/store.service';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export async function GET(req: NextRequest) {
   const auth = await RBACService.requireAdmin();
@@ -11,6 +12,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(metrics);
   } catch (err: any) {
     console.error('Seller metrics error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to fetch seller metrics' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to fetch seller metrics') }, { status: 500 });
   }
 }

@@ -9,6 +9,7 @@ import type { ShopProduct } from '@/lib/shop-product';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/track';
 import { pageWidth, primaryButton, secondaryButton } from './primitives';
+import { publicErrorMessage } from '@/lib/public-error';
 
 interface ShopSectionProps {
   products: ShopProduct[];
@@ -175,7 +176,7 @@ function NotifyForm() {
       trackEvent('newsletter');
       setState('done');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(publicErrorMessage(err, 'Something went wrong. Please try again.'));
       setState('error');
     }
   };

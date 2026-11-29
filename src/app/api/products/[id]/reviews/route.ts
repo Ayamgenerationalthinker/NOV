@@ -3,6 +3,7 @@ import { ReviewService } from '@/services/review/review.service';
 import { SessionService } from '@/services/auth/session.service';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   } catch (error: any) {
     console.error('Fetch product reviews error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to fetch reviews' },
+      { error: publicErrorMessage(error, 'Failed to fetch reviews') },
       { status: 500 }
     );
   }
@@ -106,7 +107,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
   } catch (error: any) {
     console.error('Submit product review error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to submit review' },
+      { error: publicErrorMessage(error, 'Failed to submit review') },
       { status: 400 }
     );
   }

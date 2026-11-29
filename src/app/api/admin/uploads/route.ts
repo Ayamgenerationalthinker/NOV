@@ -3,6 +3,7 @@ import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { RBACService } from '@/services/auth/rbac.service';
 import { storageBackend } from '@/services/storage/storage.service';
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_PRODUCT_FILE_BYTES, isMediaKey, isProductFileKey } from '@/lib/upload-rules';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,6 +53,6 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json(result);
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message || 'Upload could not start.' }, { status: 400 });
+    return NextResponse.json({ error: publicErrorMessage(error, 'Upload could not start.') }, { status: 400 });
   }
 }

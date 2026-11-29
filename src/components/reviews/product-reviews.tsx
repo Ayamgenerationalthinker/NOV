@@ -16,6 +16,7 @@ import {
   ThumbsUp,
   User,
 } from 'lucide-react';
+import { publicErrorMessage } from '@/lib/public-error';
 
 interface ReviewItem {
   id: string;
@@ -104,7 +105,7 @@ export function ProductReviews({
         setMetrics(updatedData.metrics);
       }
     } catch (err: any) {
-      setMessage({ text: err?.message || 'Error submitting review', error: true });
+      setMessage({ text: publicErrorMessage(err, 'Error submitting review'), error: true });
     } finally {
       setSubmitting(false);
     }

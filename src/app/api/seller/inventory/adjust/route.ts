@@ -3,6 +3,7 @@ import { RBACService } from '@/services/auth/rbac.service';
 import { InventoryService } from '@/services/inventory/inventory.service';
 import { StockMovementType } from '@prisma/client';
 import { z } from 'zod';
+import { publicErrorMessage } from '@/lib/public-error';
 
 const adjustSchema = z.object({
   variantId: z.string(),
@@ -41,6 +42,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     console.error('Stock adjustment error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to adjust stock' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to adjust stock') }, { status: 500 });
   }
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ReviewService } from '@/services/review/review.service';
 import { SessionService } from '@/services/auth/session.service';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +29,7 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
   } catch (error: any) {
     console.error('Delete review error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to delete review' },
+      { error: publicErrorMessage(error, 'Failed to delete review') },
       { status: 400 }
     );
   }

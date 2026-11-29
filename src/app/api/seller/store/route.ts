@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RBACService } from '@/services/auth/rbac.service';
 import { StoreService } from '@/services/store/store.service';
 import { z } from 'zod';
+import { publicErrorMessage } from '@/lib/public-error';
 
 const storeSchema = z.object({
   name: z.string().min(2).max(100),
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ store });
   } catch (err: any) {
     console.error('Store profile error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to fetch store' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to fetch store') }, { status: 500 });
   }
 }
 
@@ -47,6 +48,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, store });
   } catch (err: any) {
     console.error('Update store error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to update store' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to update store') }, { status: 500 });
   }
 }

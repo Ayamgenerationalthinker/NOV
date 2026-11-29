@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { SessionService } from '@/services/auth/session.service';
 import { EmailService } from '@/services/email/email.service';
 import { prisma } from '@/lib/prisma';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,7 +48,7 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
   } catch (error: any) {
     console.error('Resend receipt error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to resend receipt' },
+      { error: publicErrorMessage(error, 'Failed to resend receipt') },
       { status: 500 }
     );
   }

@@ -21,6 +21,7 @@ import { uploadProductFile, uploadProductImage } from '@/lib/admin-upload';
 import { GOALS } from '@/content/home';
 import { isGoalSlug } from '@/lib/goals';
 import { DIGITAL_PRODUCT_TYPE_OPTIONS, isDigitalProductType } from '@/lib/product-types';
+import { publicErrorMessage } from '@/lib/public-error';
 
 type Kind = 'DIGITAL' | 'PHYSICAL';
 
@@ -139,7 +140,7 @@ export function ProductForm({ initialProduct, onSaved }: ProductFormProps) {
     try {
       setCoverImage(await uploadProductImage(file));
     } catch (err) {
-      setError((err as Error).message);
+      setError(publicErrorMessage(err, 'Something went wrong. Please try again.'));
     } finally {
       setUploading(null);
     }
@@ -154,7 +155,7 @@ export function ProductForm({ initialProduct, onSaved }: ProductFormProps) {
       for (const file of Array.from(files)) urls.push(await uploadProductImage(file));
       setGallery((prev) => [...prev, ...urls]);
     } catch (err) {
-      setError((err as Error).message);
+      setError(publicErrorMessage(err, 'Something went wrong. Please try again.'));
     } finally {
       setUploading(null);
     }
@@ -274,7 +275,7 @@ export function ProductForm({ initialProduct, onSaved }: ProductFormProps) {
           setPendingFile(null);
           setExistingFiles((prev) => [saved, ...prev]);
         } catch (err) {
-          throw new Error(`Product saved as a draft, but the file upload failed: ${(err as Error).message}`);
+          throw new Error(`Product saved as a draft, but the file upload failed: ${publicErrorMessage(err, 'please try uploading it again')}`);
         } finally {
           setUploading(null);
         }
@@ -297,7 +298,7 @@ export function ProductForm({ initialProduct, onSaved }: ProductFormProps) {
 
       onSaved(product, publish && !wasPublished);
     } catch (err) {
-      setError((err as Error).message || 'Something went wrong while saving.');
+      setError(publicErrorMessage(err, 'Something went wrong while saving.'));
     } finally {
       setSaving(null);
     }

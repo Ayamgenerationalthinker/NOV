@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ShippingService } from '@/services/shipping/shipping.service';
 import { z } from 'zod';
+import { publicErrorMessage } from '@/lib/public-error';
 
 const shippingCalcSchema = z.object({
   countryCode: z.string().length(2),
@@ -30,6 +31,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result);
   } catch (err: any) {
     console.error('Shipping calculation error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to calculate shipping' }, { status: 500 });
+    return NextResponse.json({ error: publicErrorMessage(err, 'Failed to calculate shipping') }, { status: 500 });
   }
 }

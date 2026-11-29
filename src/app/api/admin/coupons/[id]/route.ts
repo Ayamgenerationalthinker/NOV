@@ -3,6 +3,7 @@ import { SessionService } from '@/services/auth/session.service';
 import { RBACService } from '@/services/auth/rbac.service';
 import { CouponService } from '@/services/coupon/coupon.service';
 import { DiscountType } from '@prisma/client';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,7 @@ export async function GET(
   } catch (error: any) {
     console.error('Error fetching coupon:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to fetch coupon' },
+      { error: publicErrorMessage(error, 'Failed to fetch coupon') },
       { status: 500 }
     );
   }
@@ -77,7 +78,7 @@ export async function PATCH(
   } catch (error: any) {
     console.error('Error updating coupon:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to update coupon' },
+      { error: publicErrorMessage(error, 'Failed to update coupon') },
       { status: 400 }
     );
   }
@@ -107,7 +108,7 @@ export async function DELETE(
   } catch (error: any) {
     console.error('Error deleting coupon:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to delete coupon' },
+      { error: publicErrorMessage(error, 'Failed to delete coupon') },
       { status: 400 }
     );
   }

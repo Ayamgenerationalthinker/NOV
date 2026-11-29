@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { WebhookService } from '@/services/payment/webhook.service';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
     const isSignatureError = error?.message?.includes('Invalid FLUTTERWAVE webhook signature');
 
     return NextResponse.json(
-      { error: error?.message || 'Webhook processing failed' },
+      { error: publicErrorMessage(error, 'Webhook processing failed') },
       { status: isSignatureError ? 401 : 400 }
     );
   }

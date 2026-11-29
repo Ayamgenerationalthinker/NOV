@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { RBACService } from '@/services/auth/rbac.service';
 import { storageService, StorageNotConfiguredError } from '@/services/storage/storage.service';
 import { MAX_IMAGE_BYTES, MAX_PRODUCT_FILE_BYTES, isAllowedImage, safeFileName } from '@/lib/upload-rules';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
     }
     console.error('Could not create an upload link:', error);
     return NextResponse.json(
-      { error: `Storage refused the upload: ${(error as Error).message}` },
+      { error: 'Storage refused the upload. Please try again.' },
       { status: 502 }
     );
   }

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DiscountType } from '@prisma/client';
+import { publicErrorMessage } from '@/lib/public-error';
 
 interface CouponItem {
   id: string;
@@ -166,7 +167,7 @@ export function CouponManagement() {
       fetchCoupons();
       setTimeout(() => setActionMessage(null), 5000);
     } catch (err: any) {
-      setFormError(err.message || 'Failed to create coupon');
+      setFormError(publicErrorMessage(err, 'Failed to create coupon'));
     } finally {
       setSubmitting(false);
     }

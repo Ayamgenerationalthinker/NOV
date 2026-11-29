@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { MarketingService } from '@/services/marketing/marketing.service';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     console.error('Error subscribing to newsletter:', error);
     return NextResponse.json(
-      { error: error.message || 'Failed to subscribe to newsletter.' },
+      { error: publicErrorMessage(error, 'Failed to subscribe to newsletter.') },
       { status: 400 }
     );
   }

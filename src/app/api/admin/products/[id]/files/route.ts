@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RBACService } from '@/services/auth/rbac.service';
 import { refreshCatalog } from '@/lib/catalog-cache';
 import { ProductFileService } from '@/services/file/product-file.service';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -79,7 +80,7 @@ export async function POST(
   } catch (error) {
     console.error('File upload error:', error);
     return NextResponse.json(
-      { error: (error as Error).message || 'Failed to attach product file.' },
+      { error: publicErrorMessage(error, 'Failed to attach product file.') },
       { status: 500 }
     );
   }

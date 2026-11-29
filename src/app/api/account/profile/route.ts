@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { SessionService } from '@/services/auth/session.service';
 import { AccountService } from '@/services/account/account.service';
 import { z } from 'zod';
+import { publicErrorMessage } from '@/lib/public-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,7 +39,7 @@ export async function PUT(request: NextRequest) {
   } catch (error: any) {
     console.error('Profile update error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to update profile' },
+      { error: publicErrorMessage(error, 'Failed to update profile') },
       { status: 500 }
     );
   }
